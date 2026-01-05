@@ -2,6 +2,7 @@ package com.orderManagement.orderItemCustomer.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -11,13 +12,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 public class OrderHeader {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private LocalDateTime orderDate = LocalDateTime.now();
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private Date orderDate;
 
     @ManyToOne
     private Customer customer;
@@ -31,10 +34,10 @@ public class OrderHeader {
     public void setId(Long id) {
         this.id = id;
     }
-    public LocalDateTime getOrderDate() {
+    public Date getOrderDate() {
         return orderDate;
     }
-    public void setOrderDate(LocalDateTime orderDate) {
+    public void setOrderDate(Date orderDate) {
         this.orderDate = orderDate;
     }
     public Customer getCustomer() {

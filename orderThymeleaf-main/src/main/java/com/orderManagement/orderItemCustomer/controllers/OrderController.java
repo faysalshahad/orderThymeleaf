@@ -6,6 +6,7 @@ import com.orderManagement.orderItemCustomer.entities.Item;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.*;
 import com.orderManagement.orderItemCustomer.entities.OrderHeader;
 import com.orderManagement.orderItemCustomer.entities.OrderLine;
@@ -36,25 +37,16 @@ public class OrderController {
 
         model.addAttribute("order", order);
         model.addAttribute("customers", customerRepo.findAll());
-        return "order-form";
+        return "order-list-2";
     }
 
     @PostMapping("/save")
-    public String saveOrder(@ModelAttribute("order") OrderHeader order) {
-        // If updating, delete old order to reset stock levels first
-        if (order.getId() != null) {
-            orderService.deleteOrder(order.getId());
-        }
-
-        // Filter out lines where the user didn't select an item
-        List<OrderLine> validLines = order.getLines().stream()
-                .filter(l -> l.getItem() != null && l.getItem().getId() != null)
-                .toList();
-
-        order.setLines(validLines);
-        orderService.saveOrder(order);
-        return "redirect:/orders/summary";
+    public String saveOrder(@ModelAttribute ("order") OrderHeader order,
+                            ModelMap modelMap) {
+        OrderHeader savedOrder = orderService.saveOrder(order);
+        return "redirect:/orders/edit/" + savedOrder.getId();
     }
+
 
     @GetMapping("/summary")
 public String viewOrderSummary(Model model) {
@@ -75,13 +67,60 @@ public String viewOrderSummary(Model model) {
             model.addAttribute("selectedQuantity", order.getLines().get(0).getQuantity());
         }
 
-        return "order-form";
+        return "order-list-2";
     }
+
+//    @GetMapping("/orderLine")
+//    public String showOrderLine(Model model) {
+//        List<OrderLine> orderLines = orderService.
+//        return "order-line";
+//    }
 
     @GetMapping("/delete/{id}")
     public String deleteOrder(@PathVariable Long id) {
         orderService.deleteOrder(id);
         return "redirect:/orders/summary";
+    }
+
+    //******************* Order Line Controller********************
+
+    @GetMapping("/orderLine/{orderHeaderId}")
+    public String showOrderLine(@PathVariable("orderHeaderId") Long orderHeaderId,
+                                    ModelMap modelMap){
+        OrderLine orderLine = new OrderLine();
+        OrderHeader orderHeader = this.orderService.getById(orderHeaderId);
+        orderLine.setOrderHeader(orderHeader);
+        modelMap.addAttribute("orderLine",orderLine);
+        List<Item> itemList = this.itemRepo.findAll();
+        modelMap.addAttribute("allItem", itemList);
+        modelMap.addAttribute("headerId", orderHeaderId);
+List<OrderLine> orderLinesList = this.orderService.getAllOrderLines(orderHeaderId);
+modelMap.addAttribute("orderLines", orderLinesList);
+        return "order-line";
+
+    }
+
+    @PostMapping("/orderLine/{orderHeaderId}")
+    public String saveOrderLine(OrderLine orderLine,
+                                @PathVariable("orderHeaderId") Long orderHeaderId,
+                                ModelMap modelMap){
+
+ OrderLine savedOrderLine = this.orderService.saveOrderLine(orderLine,orderHeaderId);
+        return "redirect:/orders/orderLine/" + orderHeaderId;
+    }
+
+    @GetMapping("/orderLine/{orderHeaderId}/{orderLineId}")
+    public String showOrderLineEditForm(@PathVariable("orderHeaderId") Long orderHeaderId,
+                                        @PathVariable("orderLineId") Long orderLineId,
+                                        ModelMap modelMap){
+        OrderLine orderLine = this.orderService.findOrderLineById(orderLineId);
+        modelMap.addAttribute("orderLine",orderLine);
+        List<Item> itemList = this.itemRepo.findAll();
+        modelMap.addAttribute("allItem", itemList);
+        modelMap.addAttribute("headerId", orderHeaderId);
+        List<OrderLine> orderLinesList = this.orderService.getAllOrderLines(orderHeaderId);
+        modelMap.addAttribute("orderLines", orderLinesList);
+        return "order-line";
     }
 
     class OrderRequest {

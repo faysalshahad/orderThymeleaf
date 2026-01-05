@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Order Line</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+<h2>Order Line</h2>
+<form th:action="@{'/orders/orderLine/' + ${headerId}}" th:object="${orderLine}" method="post" class="card p-4 shadow">
+    <input type="hidden" th:field="*{id}" />
+    <div class="mb-4">
+        <label class="form-label fw-bold" for="inputOrderId"> Order Number</label>
+        <input id="inputOrderId" th:field="*{orderHeader.id}" readonly="readonly" type="number"/>
+
+    </div>
+
+    <div class="mb-4">
+        <label class="form-label fw-bold" for="inputItemId"> Item Name</label>
+        <select id="inputItemId" th:field="*{item.id}" class="form-select" required>
+            <option value="">Select an Item</option>
+            <option th:each="tempItem : ${allItem}"
+            th:value="${tempItem.id}"
+            th:text="${tempItem.name}"></option>
+        </select>
+    </div>
+    <div class="mb-4">
+        <label class="form-label fw-bold" for="inputQuantity">Item Quantity</label>
+        <input id="inputQuantity" th:field="*{quantity}" type="number" required="required"/>
+    </div>
+    <div class="mb-4">
+        <label class="form-label fw-bold" for="inputPrice">Item Price</label>
+        <input id="inputPrice" th:field="*{priceAtPurchase}" type="number" required="required"/>
+    </div>
+    <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary btn-lg">Place Order Line</button>
+        <a href="/orders/summary" class="btn btn-outline-secondary">Back to Summary</a>
+        <a href="/orders/new" class="btn btn-outline-secondary">Order </a>
+    </div>
+    <div>
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+            <tr>
+                <th>Parent Order ID</th>
+                <th>Order Line ID</th>
+                <th>Item Name</th>
+                <th>Item Quantity</th>
+                <th>Item Price</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ordLine : ${orderLines}">
+                <td th:text="${ordLine.orderHeader.id}"> </td>
+                    <td th:text="${ordLine.id}"></td>
+                <td th:text="${ordLine.item.name}"></td>
+                <td th:text="${ordLine.quantity}"></td>
+                <td th:text="${ordLine.priceAtPurchase}"></td>
+                <td>
+                    <a th:href="@{/orders/orderLine/} + ${ordLine.orderHeader.id} + '/' + ${ordLine.id}" class="btn btn-warning btn-sm">Edit</a>
+                    <a th:href="@{/orders/orderLine/}  + ${ordLine.orderHeader.id} + '/' + ${ordLine.id}" class="btn btn-danger btn-sm"
+                        onclick="return confirm('Deleting an order line will restore stock. Continue?')">Delete
+                    </a>
+
+
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+</form>
+</body>
+</html>

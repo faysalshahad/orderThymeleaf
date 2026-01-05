@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -5,132 +6,94 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 </head>
 <body class="container mt-5">
-    <h2>Create New Order</h2>
+<h2>Create New Order</h2>
 
-    <form th:action="@{/orders/save}" th:object="${order}" method="post" class="card p-4 shadow">
-        <input type="hidden" th:field="*{id}" />
+<form th:action="@{/orders/save}" th:object="${order}" method="post" class="card p-4 shadow">
+    <input type="hidden" th:field="*{id}" />
 
-        <div class="mb-4">
-            <label class="form-label fw-bold">Select Customer</label>
-            <select th:field="*{customer.id}" class="form-select" required>
-                <option value="">-- Choose Customer --</option>
-                <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}"></option>
-            </select>
-        </div>
+    <div class="mb-4">
+        <label class="form-label fw-bold">Select Customer</label>
+        <select th:field="*{customer.id}" class="form-select" required>
+            <option value="">-- Choose Customer --</option>
+            <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+    </div>
 
-        <h5>Product Catalog / Stock List</h5>
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-            <tr>
-                <th>Product Name</th>
-                <th>Available Stock</th>
-                <th>Price Each</th>
-                <th style="width: 150px;">Order Quantity</th>
-                <th>Line Total</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="line, stat : *{lines}">
-                <td>
-                    <input type="hidden" th:field="*{lines[__${stat.index}__].item.id}" />
-                    <span class="fw-bold" th:text="*{lines[__${stat.index}__].item.name}">Item Name</span>
-                </td>
-                <td>
+    <h5>Product Catalog / Stock List</h5>
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>Product Name</th>
+            <th>Available Stock</th>
+            <th>Price Each</th>
+            <th style="width: 150px;">Order Quantity</th>
+            <th>Line Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="line, stat : *{lines}">
+            <td>
+                <input type="hidden" th:field="*{lines[__${stat.index}__].item.id}" />
+                <span class="fw-bold" th:text="*{lines[__${stat.index}__].item.name}">Item Name</span>
+            </td>
+            <td>
                     <span class="badge bg-info text-dark"
                           th:text="*{lines[__${stat.index}__].item.quantity}">0</span>
-                </td>
-                <td>
-                    $<span class="item-price"
-                           th:text="*{lines[__${stat.index}__].item.price}">0.00</span>
-                </td>
-                <td>
-                    <input type="number" th:field="*{lines[__${stat.index}__].quantity}"
-                           class="form-control qty-input"
-                           min="0"
-                           th:max="*{lines[__${stat.index}__].item.quantity}"
-                           oninput="calculateTotals()" />
-                </td>
-                <td>
-                    <strong>$<span class="line-total">0.00</span></strong>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+            </td>
+            <td>
+                $<span class="item-price"
+                       th:text="*{lines[__${stat.index}__].item.price}">0.00</span>
+            </td>
+            <td>
+                <input type="number" th:field="*{lines[__${stat.index}__].quantity}"
+                       class="form-control qty-input"
+                       min="0"
+                       th:max="*{lines[__${stat.index}__].item.quantity}"
+                       oninput="calculateTotals()" />
+            </td>
+            <td>
+                <strong>$<span class="line-total">0.00</span></strong>
+            </td>
+        </tr>
+        </tbody>
+    </table>
 
-        <div class="alert alert-success d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">Grand Total:</h4>
-            <h4 class="mb-0">$<span id="grandTotalDisplay">0.00</span></h4>
-        </div>
+    <div class="alert alert-success d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Grand Total:</h4>
+        <h4 class="mb-0">$<span id="grandTotalDisplay">0.00</span></h4>
+    </div>
 
-        <div class="d-grid gap-2">
-            <button type="submit" class="btn btn-primary btn-lg">Place Order</button>
-            <a href="/orders/summary" class="btn btn-outline-secondary">Back to Summary</a>
-        </div>
-    </form>
+    <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary btn-lg">Place Order</button>
+        <a href="/orders/summary" class="btn btn-outline-secondary">Back to Summary</a>
+    </div>
+</form>
 
-    <script>
-        function calculateTotals() {
-            let grandTotal = 0;
+<script>
+    /**
+     * Calculates both individual line totals and the overall grand total.
+     * Used whenever a quantity is changed.
+     */
+    function calculateTotals() {
+        let grandTotal = 0;
 
-            // Loop through all table rows in the tbody
-            document.querySelectorAll('tbody tr').forEach(row => {
-                const price = parseFloat(row.querySelector('.item-price').innerText) || 0;
-                const qtyInput = row.querySelector('.qty-input');
-                const qty = parseFloat(qtyInput.value) || 0;
+        // Loop through all table rows in the tbody
+        document.querySelectorAll('tbody tr').forEach(row => {
+            const price = parseFloat(row.querySelector('.item-price').innerText) || 0;
+            const qtyInput = row.querySelector('.qty-input');
+            const qty = parseFloat(qtyInput.value) || 0;
 
-                const lineTotal = price * qty;
-                row.querySelector('.line-total').innerText = lineTotal.toFixed(2);
+            const lineTotal = price * qty;
+            row.querySelector('.line-total').innerText = lineTotal.toFixed(2);
 
-                grandTotal += lineTotal;
-            });
+            grandTotal += lineTotal;
+        });
 
-            document.getElementById('grandTotalDisplay').innerText = grandTotal.toFixed(2);
-        }
+        document.getElementById('grandTotalDisplay').innerText = grandTotal.toFixed(2);
+    }
 
-        // Run calculation once on page load (useful for Edit mode)
-        window.onload = calculateTotals;
-    </script>
-
-    <script>
-        function calculateGrandTotal() {
-            let total = 0;
-            document.querySelectorAll('tr').forEach(row => {
-                const select = row.querySelector('.item-select');
-                const qtyInput = row.querySelector('.qty-input');
-                const priceDisplay = row.querySelector('.line-price');
-
-                if (select && qtyInput) {
-                    const price = parseFloat(select.options[select.selectedIndex].getAttribute('data-price')) || 0;
-                    const qty = parseFloat(qtyInput.value) || 0;
-                    const lineTotal = price * qty;
-
-                    if(priceDisplay) priceDisplay.innerText = '$' + lineTotal.toFixed(2);
-                    total += lineTotal;
-                }
-            });
-            document.getElementById('grandTotal').innerText = total.toFixed(2);
-        }
-    </script>
-<!--    <div class="alert alert-secondary mt-3">-->
-<!--        <h4>Total Price: $<span id="totalDisplay">0.00</span></h4>-->
-<!--    </div>-->
-    <script>
-        function calculateTotal() {
-            // Get the selected option's price
-            const itemSelect = document.getElementById('itemSelect');
-            const selectedOption = itemSelect.options[itemSelect.selectedIndex];
-            const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
-
-            // Get the quantity
-            const quantity = parseFloat(document.getElementById('quantityInput').value) || 0;
-
-            // Calculate and display
-            const total = price * quantity;
-            document.getElementById('totalDisplay').innerText = total.toFixed(2);
-        }
-
-        // Ensure the quantity input also triggers the calculation
-        document.getElementById('quantityInput').addEventListener('input', calculateTotal);
-    </script>
+    // Run calculation once on page load
+    window.onload = calculateTotals;
+</script>
 </body>
 </html>
